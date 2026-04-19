@@ -7,6 +7,24 @@ from pathlib import Path
 import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def load_env_file(env_path: Path) -> None:
+    if not env_path.exists():
+        return
+
+    for raw_line in env_path.read_text().splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        os.environ.setdefault(key, value)
+
+
+load_env_file(BASE_DIR / ".env")
+
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-proposalmatrix")
 DEBUG = os.getenv("DEBUG", "true").lower() == "true"
 DEMO_MODE = os.getenv("DEMO_MODE", "true").lower() == "true"

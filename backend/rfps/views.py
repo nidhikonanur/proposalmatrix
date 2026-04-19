@@ -26,8 +26,10 @@ from rfps.serializers import (
     RFPListSerializer,
     RequirementSerializer,
     RequirementUpdateSerializer,
+    VoiceSummarySerializer,
 )
 from rfps.types import RFPStatus
+from rfps.voice import synthesize_voice_summary
 
 
 class SampleRFPView(APIView):
@@ -231,6 +233,20 @@ class RFPOutlineView(APIView):
                 },
             }
         )
+
+
+class RFPVoiceSummaryView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request, rfp_id: str) -> Response:
+        try:
+            rfp = RFP.objects.get(id=rfp_id, user=request.user)
+        except RFP.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+        voice_summary = synthesize_voice_summary(rfp)
+        payload = VoiceSummarySerializer(voice_summary).data
+        return Response(payload)
 
 
 class ChecklistListView(APIView):

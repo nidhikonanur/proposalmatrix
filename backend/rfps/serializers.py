@@ -123,3 +123,12 @@ class ChecklistItemUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = ChecklistItem
         fields = ["is_complete"]
+
+
+class VoiceSummarySerializer(serializers.Serializer):
+    script = serializers.CharField()
+    audio_url = serializers.CharField(allow_null=True)
+    is_mocked = serializers.BooleanField()
+    warning_message = serializers.CharField()
+    provider = serializers.CharField()
+    generated_at = serializers.DateTimeField()

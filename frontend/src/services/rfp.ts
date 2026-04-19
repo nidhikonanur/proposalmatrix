@@ -88,6 +88,15 @@ export interface OutlineData {
   };
 }
 
+export interface VoiceSummary {
+  script: string;
+  audio_url: string | null;
+  is_mocked: boolean;
+  warning_message: string;
+  provider: string;
+  generated_at: string;
+}
+
 export const rfpApi = {
   list: () => api.get<RFPSummary[]>("/api/rfps/"),
   get: (id: string) => api.get<RFPSummary>(`/api/rfps/${id}/`),
@@ -108,6 +117,7 @@ export const rfpApi = {
     api.patch<Requirement>(`/api/rfps/${rfpId}/requirements/${reqId}/`, data),
   getDashboard: (id: string) => api.get<DashboardData>(`/api/rfps/${id}/dashboard/`),
   getOutline: (id: string) => api.get<OutlineData>(`/api/rfps/${id}/outline/`),
+  generateVoiceSummary: (id: string) => api.post<VoiceSummary>(`/api/rfps/${id}/voice-summary/`),
   getChecklist: (id: string) => api.get<ChecklistItem[]>(`/api/rfps/${id}/checklist/`),
   updateChecklistItem: (rfpId: string, itemId: string, is_complete: boolean) =>
     api.patch<ChecklistItem>(`/api/rfps/${rfpId}/checklist/${itemId}/`, { is_complete }),

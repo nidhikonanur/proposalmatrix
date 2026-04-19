@@ -160,7 +160,18 @@ SECRET_KEY=change-me-in-production
 RFP_PROCESSING_MODE=inline
 STRIPE_PAYMENT_LINK_URL=
 CORS_ALLOWED_ORIGINS=http://localhost:5173
+VOICE_AI_ENABLED=true
+ELEVENLABS_API_KEY=
+ELEVENLABS_VOICE_ID=21m00Tcm4TlvDq8ikWAM
 ```
+
+### Voice summaries
+
+ProposalMatrix can generate narrated RFP briefings from the dashboard.
+
+- `ELEVENLABS_API_KEY` is required for real MP3 generation.
+- `ELEVENLABS_VOICE_ID` should point to the voice you want to demo. A good default is ElevenLabs' Rachel voice: `21m00Tcm4TlvDq8ikWAM`.
+- If the key or voice ID is missing, the app still generates the transcript and shows a graceful fallback warning instead of failing.
 
 ### Frontend
 
@@ -210,6 +221,13 @@ The frontend runs on `http://localhost:5173`.
 3. Open `http://localhost:5173`
 4. In demo mode, you can use the app without manually creating an account
 5. Upload a PDF or use the built-in sample RFP
+
+### ElevenLabs setup for demos
+
+1. Add `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` to `backend/.env`.
+2. Restart Django after changing env vars.
+3. Open the dashboard and click `Listen` on any analyzed RFP.
+4. If audio is unavailable, the transcript still renders so the demo remains usable.
 
 ## Sample RFP
 

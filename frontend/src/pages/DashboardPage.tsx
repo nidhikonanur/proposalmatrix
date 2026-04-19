@@ -1,8 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle, ChevronRight, Clock, FileText, Loader2, Trash2, Upload, Zap } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle,
+  ChevronRight,
+  Clock,
+  FileAudio2,
+  FileText,
+  Loader2,
+  PlayCircle,
+  Trash2,
+  Upload,
+  Volume2,
+  Zap
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@vector-ui";
-import { RFPSummary, rfpApi } from "@/services/rfp";
+import { RFPSummary, VoiceSummary, rfpApi } from "@/services/rfp";
 
 const STYLES = `
   .dash {
@@ -116,7 +129,7 @@ const STYLES = `
 
   .dash-rfp-row {
     display: grid;
-    grid-template-columns: 1fr auto auto auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 16px;
     padding: 16px 20px;
@@ -137,8 +150,17 @@ const STYLES = `
     margin-top: 3px;
   }
 
+  .dash-rfp-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
   .dash-stat-chip,
-  .status-badge {
+  .status-badge,
+  .dash-voice-chip {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -159,11 +181,156 @@ const STYLES = `
   .chip-risk { background: rgba(232,69,10,0.1); color: #E8450A; }
   .chip-ok { background: rgba(29,74,47,0.1); color: #1D4A2F; }
 
+  .dash-voice-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 4px;
+    border: 1px solid rgba(26,53,240,0.18);
+    background: rgba(26,53,240,0.06);
+    color: #1A35F0;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+
+  .dash-voice-btn:disabled,
+  .dash-sample-btn:disabled,
+  .dash-upload-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
   .dash-delete-btn {
     background: none;
     border: none;
     color: rgba(26,26,24,0.25);
     cursor: pointer;
+  }
+
+  .dash-voice-panel {
+    margin-top: 24px;
+    background: linear-gradient(135deg, #ffffff 0%, rgba(232,235,253,0.55) 100%);
+    border: 1px solid rgba(26,26,24,0.12);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .dash-voice-panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 22px 14px;
+    border-bottom: 1px solid rgba(26,26,24,0.08);
+  }
+
+  .dash-voice-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(26,26,24,0.55);
+  }
+
+  .dash-voice-name {
+    margin-top: 8px;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: #1A1A18;
+  }
+
+  .dash-voice-meta {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 11px;
+    color: rgba(26,26,24,0.45);
+  }
+
+  .dash-voice-chip {
+    background: rgba(26,26,24,0.06);
+    color: rgba(26,26,24,0.6);
+  }
+
+  .dash-voice-warning {
+    margin: 0 22px 18px;
+    padding: 12px 14px;
+    border-radius: 4px;
+    border: 1px solid rgba(232,69,10,0.16);
+    background: rgba(232,69,10,0.06);
+    color: #A63A10;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .dash-voice-content {
+    padding: 0 22px 22px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.9fr);
+    gap: 20px;
+  }
+
+  .dash-transcript {
+    background: rgba(255,255,255,0.72);
+    border: 1px solid rgba(26,26,24,0.08);
+    border-radius: 4px;
+    padding: 18px;
+  }
+
+  .dash-transcript-label,
+  .dash-player-label {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(26,26,24,0.45);
+    margin-bottom: 12px;
+  }
+
+  .dash-transcript-body {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #1A1A18;
+  }
+
+  .dash-player-card {
+    background: #101628;
+    color: #F4F6FF;
+    border-radius: 4px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 100%;
+  }
+
+  .dash-player-copy {
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(244,246,255,0.82);
+  }
+
+  .dash-player-empty {
+    padding: 14px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.08);
+    font-size: 12px;
+    color: rgba(244,246,255,0.78);
+    line-height: 1.6;
+  }
+
+  .dash-player-card audio {
+    width: 100%;
   }
 
   .dash-empty {
@@ -172,22 +339,56 @@ const STYLES = `
     color: rgba(26,26,24,0.4);
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 960px) {
     .dash { padding: 24px 20px; }
-    .dash-rfp-row { grid-template-columns: 1fr auto; }
-    .dash-stat-chip { display: none; }
+    .dash-header {
+      align-items: flex-start;
+      gap: 12px;
+      flex-direction: column;
+    }
+    .dash-rfp-row {
+      grid-template-columns: 1fr;
+      align-items: flex-start;
+    }
+    .dash-rfp-actions {
+      justify-content: flex-start;
+    }
+    .dash-voice-content {
+      grid-template-columns: 1fr;
+    }
   }
 `;
 
+interface ActiveVoiceSummary extends VoiceSummary {
+  rfpId: string;
+  rfpName: string;
+}
+
 function StatusBadge({ status }: { status: RFPSummary["status"] }) {
-  if (status === "processing") return <span className="status-badge status-processing"><Loader2 size={10} className="spin" />Processing</span>;
-  if (status === "analyzed") return <span className="status-badge status-analyzed"><CheckCircle size={10} />Analyzed</span>;
-  if (status === "error") return <span className="status-badge status-error">Error</span>;
+  if (status === "processing") {
+    return <span className="status-badge status-processing"><Loader2 size={10} className="spin" />Processing</span>;
+  }
+  if (status === "analyzed") {
+    return <span className="status-badge status-analyzed"><CheckCircle size={10} />Analyzed</span>;
+  }
+  if (status === "error") {
+    return <span className="status-badge status-error">Error</span>;
+  }
   return <span className="status-badge status-uploaded"><Clock size={10} />Uploaded</span>;
 }
 
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+function formatDateTime(dateStr: string) {
+  return new Date(dateStr).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  });
 }
 
 export function DashboardPage() {
@@ -199,6 +400,15 @@ export function DashboardPage() {
   const [uploading, setUploading] = useState(false);
   const [loadingSample, setLoadingSample] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [voiceLoadingId, setVoiceLoadingId] = useState<string | null>(null);
+  const [voiceSummary, setVoiceSummary] = useState<ActiveVoiceSummary | null>(null);
+  const [audioSrc, setAudioSrc] = useState<string | null>(null);
+
+  useEffect(() => () => {
+    if (audioSrc) {
+      URL.revokeObjectURL(audioSrc);
+    }
+  }, [audioSrc]);
 
   const loadRfps = useCallback(async () => {
     try {
@@ -210,7 +420,7 @@ export function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    loadRfps();
+    void loadRfps();
   }, [loadRfps]);
 
   useEffect(() => {
@@ -218,7 +428,9 @@ export function DashboardPage() {
     if (!hasProcessing) {
       return;
     }
-    const timer = window.setInterval(loadRfps, 3000);
+    const timer = window.setInterval(() => {
+      void loadRfps();
+    }, 3000);
     return () => window.clearInterval(timer);
   }, [loadRfps, rfps]);
 
@@ -242,10 +454,12 @@ export function DashboardPage() {
   async function handleTrySample() {
     setLoadingSample(true);
     try {
-      const response = await rfpApi.sample();
+      await rfpApi.sample();
       await loadRfps();
-      navigate(`/rfp/${response.data.id}/matrix`);
-      toast({ title: "Sample RFP ready", description: "Loaded extracted data from the sample file." });
+      toast({
+        title: "Sample RFP ready",
+        description: "The sample is loaded on the dashboard. Use Listen to Summary to hear the narrated brief."
+      });
     } catch {
       toast({ title: "Sample unavailable", description: "Please try again.", variant: "destructive" });
     } finally {
@@ -257,11 +471,68 @@ export function DashboardPage() {
     try {
       await rfpApi.delete(id);
       setRfps((current) => current.filter((item) => item.id !== id));
+      setVoiceSummary((current) => current?.rfpId === id ? null : current);
       toast({ title: "RFP deleted" });
     } catch {
       toast({ title: "Delete failed", variant: "destructive" });
     }
   }
+
+  async function handleGenerateVoiceSummary(rfp: RFPSummary) {
+    setVoiceLoadingId(rfp.id);
+    setVoiceSummary(null);
+    setAudioSrc((current) => {
+      if (current) {
+        URL.revokeObjectURL(current);
+      }
+      return null;
+    });
+    try {
+      const response = await rfpApi.generateVoiceSummary(rfp.id);
+      if (response.data.audio_url) {
+        try {
+          const audioResponse = await fetch(response.data.audio_url);
+          if (!audioResponse.ok) {
+            throw new Error("Audio fetch failed");
+          }
+          const audioBlob = await audioResponse.blob();
+          const objectUrl = URL.createObjectURL(audioBlob);
+          setAudioSrc((current) => {
+            if (current) {
+              URL.revokeObjectURL(current);
+            }
+            return objectUrl;
+          });
+        } catch {
+          toast({
+            title: "Audio unavailable",
+            description: "The summary was generated, but the audio file could not be loaded in the browser.",
+            variant: "destructive"
+          });
+        }
+      }
+      setVoiceSummary({
+        ...response.data,
+        rfpId: rfp.id,
+        rfpName: rfp.name
+      });
+      toast({
+        title: response.data.audio_url ? "Voice summary ready" : "Transcript ready",
+        description: response.data.audio_url
+          ? "Narrated briefing generated successfully."
+          : "Transcript generated. Audio fallback is active."
+      });
+    } catch {
+      toast({
+        title: "Voice summary failed",
+        description: "Please try again in a moment.",
+        variant: "destructive"
+      });
+    } finally {
+      setVoiceLoadingId(null);
+    }
+  }
+
   return (
     <>
       <style>{STYLES}</style>
@@ -272,7 +543,7 @@ export function DashboardPage() {
             <div className="dash-title">RFP Library</div>
             <div className="dash-subtitle">{rfps.length} active bids</div>
           </div>
-          <button className="dash-sample-btn" onClick={handleTrySample} disabled={loadingSample}>
+          <button className="dash-sample-btn" onClick={() => void handleTrySample()} disabled={loadingSample}>
             {loadingSample ? <Loader2 size={13} className="spin" /> : <Zap size={13} />}
             {loadingSample ? "Loading..." : "Try Sample RFP"}
           </button>
@@ -322,47 +593,123 @@ export function DashboardPage() {
             <div style={{ marginTop: 10 }}>No RFPs yet. Upload one or open the sample.</div>
           </div>
         ) : (
-          <div className="dash-rfp-list">
-            {rfps.map((rfp) => (
-              <div
-                key={rfp.id}
-                className="dash-rfp-row"
-                onClick={() => {
-                  if (rfp.status === "analyzed") {
-                    navigate(`/rfp/${rfp.id}/matrix`);
-                  }
-                }}
-                style={{ cursor: rfp.status === "analyzed" ? "pointer" : "default" }}
-              >
-                <div>
-                  <div className="dash-rfp-name">{rfp.name}</div>
-                  <div className="dash-rfp-meta">
-                    {[rfp.agency, rfp.solicitation_number, formatDate(rfp.created_at)].filter(Boolean).join(" · ")}
+          <>
+            <div className="dash-rfp-list">
+              {rfps.map((rfp) => (
+                <div
+                  key={rfp.id}
+                  className="dash-rfp-row"
+                  onClick={() => {
+                    if (rfp.status === "analyzed") {
+                      navigate(`/rfp/${rfp.id}/matrix`);
+                    }
+                  }}
+                  style={{ cursor: rfp.status === "analyzed" ? "pointer" : "default" }}
+                >
+                  <div>
+                    <div className="dash-rfp-name">{rfp.name}</div>
+                    <div className="dash-rfp-meta">
+                      {[rfp.agency, rfp.solicitation_number, formatDate(rfp.created_at)].filter(Boolean).join(" · ")}
+                    </div>
+                  </div>
+
+                  <div className="dash-rfp-actions">
+                    <StatusBadge status={rfp.status} />
+                    {rfp.status === "analyzed" && (
+                      <>
+                        <div className="dash-stat-chip chip-neutral">{rfp.requirement_count} reqs</div>
+                        <div className={`dash-stat-chip ${rfp.high_risk_count > 0 ? "chip-risk" : "chip-ok"}`}>
+                          <AlertTriangle size={11} />
+                          {rfp.high_risk_count} high risk
+                        </div>
+                        <button
+                          className="dash-voice-btn"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            void handleGenerateVoiceSummary(rfp);
+                          }}
+                          disabled={voiceLoadingId === rfp.id}
+                        >
+                          {voiceLoadingId === rfp.id ? <Loader2 size={12} className="spin" /> : <PlayCircle size={12} />}
+                          {voiceLoadingId === rfp.id ? "Generating..." : "Listen"}
+                        </button>
+                      </>
+                    )}
+                    <button
+                      className="dash-delete-btn"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        void handleDelete(rfp.id);
+                      }}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                    {rfp.status === "analyzed" && <ChevronRight size={16} color="rgba(26,26,24,0.2)" />}
                   </div>
                 </div>
-                <StatusBadge status={rfp.status} />
-                {rfp.status === "analyzed" && (
-                  <>
-                    <div className="dash-stat-chip chip-neutral">{rfp.requirement_count} reqs</div>
-                    <div className={`dash-stat-chip ${rfp.high_risk_count > 0 ? "chip-risk" : "chip-ok"}`}>
-                      <AlertTriangle size={11} />
-                      {rfp.high_risk_count} high risk
+              ))}
+            </div>
+
+            {(voiceSummary || voiceLoadingId) && (
+              <div className="dash-voice-panel">
+                <div className="dash-voice-panel-header">
+                  <div>
+                    <div className="dash-voice-title">
+                      <Volume2 size={14} />
+                      Narrated RFP Summary
                     </div>
-                  </>
+                    <div className="dash-voice-name">
+                      {voiceSummary?.rfpName ?? rfps.find((rfp) => rfp.id === voiceLoadingId)?.name ?? "Generating briefing"}
+                    </div>
+                    {voiceSummary && (
+                      <div className="dash-voice-meta">
+                        <span className="dash-voice-chip"><FileAudio2 size={11} />{voiceSummary.provider}</span>
+                        <span>Generated {formatDateTime(voiceSummary.generated_at)}</span>
+                        {voiceSummary.is_mocked && <span>Fallback transcript mode</span>}
+                      </div>
+                    )}
+                  </div>
+                  {voiceLoadingId && <Loader2 size={18} className="spin" color="#1A35F0" />}
+                </div>
+
+                {voiceSummary?.warning_message && (
+                  <div className="dash-voice-warning">
+                    {voiceSummary.warning_message}
+                  </div>
                 )}
-                <button
-                  className="dash-delete-btn"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    void handleDelete(rfp.id);
-                  }}
-                >
-                  <Trash2 size={14} />
-                </button>
-                {rfp.status === "analyzed" && <ChevronRight size={16} color="rgba(26,26,24,0.2)" />}
+
+                {voiceSummary ? (
+                  <div className="dash-voice-content">
+                    <div className="dash-transcript">
+                      <div className="dash-transcript-label">Transcript</div>
+                      <div className="dash-transcript-body">{voiceSummary.script}</div>
+                    </div>
+
+                    <div className="dash-player-card">
+                      <div className="dash-player-label">Audio</div>
+                      <div className="dash-player-copy">
+                        Use this narrated brief for accessible review, a stakeholder walkthrough, or a quick demo of the extracted RFP intelligence.
+                      </div>
+                      {audioSrc ? (
+                        <audio controls src={audioSrc} preload="metadata" />
+                      ) : (
+                        <div className="dash-player-empty">
+                          {voiceSummary.audio_url
+                            ? "The transcript is ready, but the browser could not attach the generated audio file."
+                            : "ElevenLabs audio is not available right now, but the transcript is ready for demo and accessibility review."}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="dash-empty">
+                    <Loader2 size={24} className="spin" />
+                    <div style={{ marginTop: 10 }}>Building a narrated summary from the extracted requirements and deadlines...</div>
+                  </div>
+                )}
               </div>
-            ))}
-          </div>
+            )}
+          </>
         )}
       </div>
     </>
