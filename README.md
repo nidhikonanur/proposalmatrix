@@ -7,6 +7,14 @@ ProposalMatrix automates RFP parsing and compliance matrix generation for govern
 - `backend/`: Django + DRF API
 - `frontend/`: React + Vite client
 
+## Included Platform Pieces
+
+- Email/password account login with JWT cookie auth
+- Persisted billing profiles in the database
+- Stripe-ready checkout redirect via `STRIPE_PAYMENT_LINK_URL`
+- Demo-mode subscription activation when Stripe is not configured
+- Uploaded and sample PDFs parsed from their own extracted text
+
 ## Operating Modes
 
 - Demo mode:
@@ -31,6 +39,14 @@ uv sync
 uv run python manage.py migrate
 uv run python manage.py seed_sample_rfp
 uv run python manage.py runserver
+```
+
+Configure billing and auth behavior in `backend/.env`:
+
+```env
+DEMO_MODE=true
+RFP_PROCESSING_MODE=inline
+STRIPE_PAYMENT_LINK_URL=
 ```
 
 ### Frontend

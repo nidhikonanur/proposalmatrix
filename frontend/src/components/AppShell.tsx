@@ -1,5 +1,7 @@
 import { FileText, LayoutDashboard, ShieldAlert, ListChecks } from "lucide-react";
 import { Link, NavLink, Outlet, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/auth";
 
 const shellStyles = `
   .shell {
@@ -66,6 +68,34 @@ const shellStyles = `
     min-width: 0;
   }
 
+  .shell-user {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(26,26,24,0.08);
+    display: grid;
+    gap: 8px;
+  }
+
+  .shell-user-name {
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .shell-user-meta {
+    font-size: 11px;
+    color: rgba(26,26,24,0.48);
+  }
+
+  .shell-user-btn {
+    border: 1px solid rgba(26,26,24,0.12);
+    background: #fff;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+
   @media (max-width: 900px) {
     .shell {
       grid-template-columns: 1fr;
@@ -81,6 +111,8 @@ const shellStyles = `
 
 export function AppShell() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const links = id
     ? [
         { to: `/rfp/${id}/dashboard`, label: "Risk Dashboard", icon: ShieldAlert },
@@ -103,6 +135,14 @@ export function AppShell() {
               <FileText size={16} />
               RFP Library
             </Link>
+            <NavLink className={({ isActive }) => `shell-link${isActive ? " active" : ""}`} to="/pricing">
+              <FileText size={16} />
+              Pricing
+            </NavLink>
+            <NavLink className={({ isActive }) => `shell-link${isActive ? " active" : ""}`} to="/account">
+              <FileText size={16} />
+              Account
+            </NavLink>
             {links.map((link) => {
               const Icon = link.icon;
               return (
@@ -113,6 +153,20 @@ export function AppShell() {
               );
             })}
           </nav>
+          <div className="shell-user">
+            <div className="shell-user-name">{user?.full_name || user?.email}</div>
+            <div className="shell-user-meta">
+              {user?.billing_profile?.plan_name ?? "Starter"} · {user?.billing_profile?.subscription_status ?? "inactive"}
+            </div>
+            <button
+              className="shell-user-btn"
+              onClick={() => {
+                void logout().then(() => navigate("/"));
+              }}
+            >
+              Sign Out
+            </button>
+          </div>
         </aside>
         <main className="shell-main">
           <Outlet />

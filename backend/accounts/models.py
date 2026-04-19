@@ -47,3 +47,35 @@ class User(BaseModel, AbstractBaseUser, PermissionsMixin):
 
     def __str__(self) -> str:
         return self.email
+
+
+class SubscriptionStatus(models.TextChoices):
+    TRIAL = "trial", "Trial"
+    ACTIVE = "active", "Active"
+    PAST_DUE = "past_due", "Past Due"
+    CANCELED = "canceled", "Canceled"
+    INACTIVE = "inactive", "Inactive"
+
+
+class BillingProfile(BaseModel):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="billing_profile")
+    plan_name = models.CharField(max_length=100, default="Starter")
+    subscription_status = models.CharField(
+        max_length=20,
+        choices=SubscriptionStatus.choices,
+        default=SubscriptionStatus.TRIAL,
+    )
+    stripe_customer_id = models.CharField(max_length=255, blank=True, default="")
+    stripe_subscription_id = models.CharField(max_length=255, blank=True, default="")
+    current_period_end = models.DateField(null=True, blank=True)
+    seats = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        ordering = ["-updated_at"]
+
+    @property
+    def is_active(self) -> bool:
+        return self.subscription_status in {
+            SubscriptionStatus.TRIAL,
+            SubscriptionStatus.ACTIVE,
+        }

@@ -1,5 +1,6 @@
 import { ArrowRight, FileSpreadsheet, ShieldCheck, TimerReset, UploadCloud } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useAuth } from "@/auth";
 
 const styles = `
   .landing {
@@ -148,14 +149,16 @@ const styles = `
 `;
 
 export function LandingPage() {
+  const { isAuthenticated, user } = useAuth();
+
   return (
     <>
       <style>{styles}</style>
       <div className="landing">
         <div className="landing-nav">
           <div className="landing-brand">ProposalMatrix</div>
-          <Link className="landing-cta" to="/dashboard">
-            Open Workspace
+          <Link className="landing-cta" to={isAuthenticated ? "/dashboard" : "/login"}>
+            {isAuthenticated ? `Open ${user?.first_name || "Workspace"}` : "Sign In"}
             <ArrowRight size={16} />
           </Link>
         </div>
@@ -170,6 +173,18 @@ export function LandingPage() {
               Upload a government RFP, extract compliance requirements, map them to proposal sections,
               track deadlines, and export an editable matrix your team can actually use.
             </p>
+            <div style={{ display: "flex", gap: 12, marginTop: 24, flexWrap: "wrap" }}>
+              <Link className="landing-cta" to={isAuthenticated ? "/dashboard" : "/login"}>
+                {isAuthenticated ? "Open Workspace" : "Get Started"}
+                <ArrowRight size={16} />
+              </Link>
+              <Link
+                to="/pricing"
+                style={{ textDecoration: "none", padding: "12px 18px", borderRadius: 8, border: "1px solid rgba(26,26,24,0.14)", color: "#1a1a18", fontWeight: 700 }}
+              >
+                View Pricing
+              </Link>
+            </div>
           </div>
 
           <div className="landing-panel">
