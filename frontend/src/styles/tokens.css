@@ -1,0 +1,16 @@
+:root {
+  --color-bg: #f2efe9;
+  --color-surface: #ffffff;
+  --color-fg: #1a1a18;
+  --color-muted: rgba(26, 26, 24, 0.55);
+  --color-border: rgba(26, 26, 24, 0.12);
+  --color-accent: #1a35f0;
+  --color-accent-hover: #0f23c4;
+  --color-success: #1d4a2f;
+  --color-warning: #e8450a;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --font-heading: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Georgia", serif;
+}

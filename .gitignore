@@ -1,0 +1,12 @@
+.DS_Store
+.env
+.venv/
+node_modules/
+dist/
+staticfiles/
+media/
+db.sqlite3
+*.pyc
+__pycache__/
+tests/results/
+playwright-report/

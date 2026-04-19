@@ -1,0 +1,36 @@
+[project]
+name = "proposalmatrix-backend"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "django>=5.2,<6.0",
+  "djangorestframework>=3.14",
+  "djangorestframework-simplejwt>=5.3",
+  "django-cors-headers>=4.3",
+  "whitenoise>=6.6",
+  "dj-database-url>=2.0",
+  "requests>=2.31",
+  "PyJWT>=2.8",
+  "cryptography>=42.0",
+  "pdfplumber>=0.11.9",
+  "openpyxl>=3.1.5",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-django>=4.8",
+  "ruff>=0.14",
+  "mypy>=1.8",
+  "django-stubs>=4.2",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+pythonpath = ["."]
+testpaths = ["."]
+addopts = "--rootdir=."
