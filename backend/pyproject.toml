@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "proposalmatrix-backend"
 version = "0.1.0"
@@ -34,3 +38,9 @@ DJANGO_SETTINGS_MODULE = "config.settings"
 pythonpath = ["."]
 testpaths = ["."]
 addopts = "--rootdir=."
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["accounts*", "config*", "rfps*", "shared*"]

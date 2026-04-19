@@ -35,6 +35,9 @@ class Requirement(BaseModel):
     is_flagged = models.BooleanField(default=False)
     is_ambiguous = models.BooleanField(default=False)
     source_page = models.IntegerField(null=True, blank=True)
+    source_heading = models.CharField(max_length=300, blank=True)
+    source_excerpt = models.TextField(blank=True)
+    extraction_reason = models.TextField(blank=True)
     notes = models.TextField(blank=True)
 
     class Meta:

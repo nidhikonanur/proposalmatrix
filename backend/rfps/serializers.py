@@ -73,6 +73,9 @@ class RequirementSerializer(serializers.ModelSerializer):
             "is_flagged",
             "is_ambiguous",
             "source_page",
+            "source_heading",
+            "source_excerpt",
+            "extraction_reason",
             "notes",
         ]
 

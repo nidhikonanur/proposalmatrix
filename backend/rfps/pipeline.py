@@ -141,8 +141,12 @@ def build_requirements(
 ) -> list["ExtractedRequirement"]:
     requirements: list["ExtractedRequirement"] = []
     seen: set[str] = set()
+    current_heading = ""
 
     for page_number, line in lines:
+        if is_heading(line):
+            current_heading = line.strip(":- ")
+            continue
         if not is_requirement_candidate(line):
             continue
 
@@ -164,6 +168,9 @@ def build_requirements(
                 risk_level=risk_level,
                 is_ambiguous=is_ambiguous,
                 source_page=page_number,
+                source_heading=current_heading,
+                source_excerpt=line[:500],
+                extraction_reason=build_extraction_reason(normalized, category, risk_level, is_ambiguous),
             )
         )
         if len(requirements) >= 40:
@@ -177,6 +184,9 @@ def build_requirements(
             risk_level=RiskLevel.MEDIUM,
             is_ambiguous=True,
             source_page=lines[0][0] if lines else None,
+            source_heading="",
+            source_excerpt=lines[0][1][:500] if lines else "",
+            extraction_reason="No clause-level requirement trigger was detected, so a fallback requirement was created to preserve traceability.",
         )
     ]
 
@@ -301,12 +311,41 @@ def is_requirement_candidate(line: str) -> bool:
     return any(trigger in f" {lowered} " for trigger in triggers)
 
 
+def is_heading(line: str) -> bool:
+    stripped = line.strip()
+    if len(stripped) < 4 or len(stripped) > 120:
+        return False
+    if stripped.endswith((".", ";")):
+        return False
+    uppercase_ratio = sum(1 for char in stripped if char.isupper()) / max(
+        1, sum(1 for char in stripped if char.isalpha())
+    )
+    return uppercase_ratio > 0.6 or stripped.lower().startswith(
+        ("section ", "part ", "volume ", "tab ")
+    )
+
+
 def normalize_requirement_text(line: str) -> str:
     cleaned = line.strip("•- \t")
     cleaned = re.sub(r"\s+", " ", cleaned)
     if not cleaned.endswith((".", ";")):
         cleaned += "."
     return cleaned
+
+
+def build_extraction_reason(
+    text: str,
+    category: str,
+    risk_level: str,
+    is_ambiguous: bool,
+) -> str:
+    reasons = [f"Matched {category} category keywords."]
+    reasons.append(f"Assigned {risk_level} risk based on clause language.")
+    if is_ambiguous:
+        reasons.append("Marked ambiguous because the clause uses conditional or open-ended wording.")
+    else:
+        reasons.append("Clause contains a direct compliance or submission obligation.")
+    return " ".join(reasons)
 
 
 def detect_category(text: str) -> str:

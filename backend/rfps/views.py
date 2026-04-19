@@ -14,7 +14,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from rfps.models import ChecklistItem, Deadline, EvaluationCriteria, ProposalSection, RFP, Requirement
+from rfps.models import ChecklistItem, RFP, Requirement
 from rfps.processing import schedule_rfp_processing
 from rfps.serializers import (
     ChecklistItemSerializer,

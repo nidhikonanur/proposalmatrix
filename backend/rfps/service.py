@@ -20,6 +20,9 @@ class ExtractedRequirement:
     risk_level: str
     is_ambiguous: bool = False
     source_page: int | None = None
+    source_heading: str = ""
+    source_excerpt: str = ""
+    extraction_reason: str = ""
 
 
 @dataclass
@@ -105,6 +108,9 @@ def save_extraction_results(
                 is_flagged=item.risk_level in ("High", "Critical") or item.is_ambiguous,
                 is_ambiguous=item.is_ambiguous,
                 source_page=item.source_page,
+                source_heading=item.source_heading,
+                source_excerpt=item.source_excerpt,
+                extraction_reason=item.extraction_reason,
             )
         )
 
